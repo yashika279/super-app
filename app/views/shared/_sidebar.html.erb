@@ -1,0 +1,20 @@
+<%# Fixed dark column on lg+ screens; below lg the inner #sidebar becomes an offcanvas drawer %>
+<aside class="app-sidebar" aria-label="Main navigation">
+  <div id="sidebar" class="sidebar-drawer offcanvas-lg offcanvas-start" tabindex="-1">
+    <%# Shown only in the mobile drawer (Bootstrap hides it on lg+) %>
+    <div class="offcanvas-header p-0 pe-3">
+      <%= render "shared/brand" %>
+      <button type="button" class="btn-close btn-close-white"
+              data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close navigation"></button>
+    </div>
+
+    <div class="offcanvas-body d-block p-0">
+      <div class="d-none d-lg-block"><%= render "shared/brand" %></div>
+
+      <div class="sidebar-section">Overview</div>
+      <nav class="sidebar-nav nav flex-column">
+        <%= sidebar_link "Dashboard", root_path, icon: "speedometer2" %>
+      </nav>
+    </div>
+  </div>
+</aside>
