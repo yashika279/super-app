@@ -1,0 +1,23 @@
+<% content_for :title, "Recovery codes" %>
+
+<div class="page-header">
+  <div>
+    <h1>Save your recovery codes</h1>
+    <p class="page-subtitle">Each code signs you in once if you lose your phone. This is the only time they are shown.</p>
+  </div>
+</div>
+
+<section class="panel p-4" style="max-width: 36rem">
+  <ul class="recovery-codes">
+    <% @recovery_codes.each do |code| %>
+      <li><code><%= code %></code></li>
+    <% end %>
+  </ul>
+
+  <p class="small text-body-secondary">
+    Keep them somewhere safe and separate from your phone, such as a password manager.
+    Any earlier codes no longer work.
+  </p>
+
+  <%= link_to "I've saved them, continue", root_path, class: "btn btn-primary" %>
+</section>

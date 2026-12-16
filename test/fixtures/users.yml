@@ -1,0 +1,15 @@
+<% password_digest = BCrypt::Password.create("correct horse battery") %>
+
+# Two-factor sign-in already set up
+one:
+  name: Asha Rao
+  email_address: one@example.com
+  password_digest: <%= password_digest %>
+  otp_secret: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+  otp_enabled_at: <%= 1.week.ago.to_fs(:db) %>
+
+# Signed up but hasn't set up two-factor yet
+two:
+  name: Ben Ito
+  email_address: two@example.com
+  password_digest: <%= password_digest %>

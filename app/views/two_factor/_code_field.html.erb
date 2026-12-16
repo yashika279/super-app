@@ -1,0 +1,6 @@
+<div>
+  <%= label_tag :code, label, class: "form-label" %>
+  <%= text_field_tag :code, nil, required: true, autofocus: true, autocomplete: "one-time-code",
+                     inputmode: local_assigns.fetch(:inputmode, "numeric"), spellcheck: false,
+                     maxlength: 20, class: "form-control form-control-lg otp-input" %>
+</div>

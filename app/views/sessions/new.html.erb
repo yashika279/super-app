@@ -1,0 +1,20 @@
+<% content_for :title, "Sign in" %>
+
+<h1 class="auth-title">Sign in</h1>
+<p class="auth-lead">Platform staff only.</p>
+
+<%= form_with url: session_path, class: "vstack gap-3" do |form| %>
+  <div>
+    <%= form.label :email_address, "Email address", class: "form-label" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+                         value: params[:email_address], class: "form-control" %>
+  </div>
+  <div>
+    <%= form.label :password, class: "form-label" %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password",
+                            maxlength: 72, class: "form-control" %>
+  </div>
+  <%= form.submit "Continue", class: "btn btn-primary w-100" %>
+<% end %>
+
+<p class="auth-footnote">Forgot your password or lost your phone? Ask a platform admin to reset it.</p>
