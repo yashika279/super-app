@@ -1,0 +1,25 @@
+<% content_for :title, "Set up two-factor sign-in" %>
+
+<h1 class="auth-title">Set up two-factor sign-in</h1>
+<p class="auth-lead">Required for every staff account. It takes a minute.</p>
+
+<ol class="setup-steps">
+  <li>
+    Open an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) and scan this code.
+    <div class="qr-frame"><%= @qr_code_svg.html_safe %></div>
+    <details class="small">
+      <summary>Can't scan it?</summary>
+      Enter this key in the app instead:
+      <code class="d-block mt-1 user-select-all secret-key"><%= @user.otp_secret.scan(/.{4}/).join(" ") %></code>
+    </details>
+  </li>
+  <li>
+    Enter the 6-digit code the app shows.
+    <%= form_with url: two_factor_setup_path, class: "vstack gap-3 mt-2" do %>
+      <%= render "two_factor/code_field", label: "Code" %>
+      <%= submit_tag "Turn on and continue", class: "btn btn-primary w-100" %>
+    <% end %>
+  </li>
+</ol>
+
+<p class="auth-footnote"><%= link_to "Start over", new_session_path %></p>

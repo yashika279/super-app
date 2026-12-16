@@ -8,6 +8,7 @@ $body-color: #1f2937;
 $body-bg: #f4f5f9;
 $font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $border-radius: 0.5rem;
+$input-bg: #fff;
 $link-decoration: none;
 $link-hover-decoration: underline;
 
@@ -197,4 +198,109 @@ $link-hover-decoration: underline;
 
 .flash-container:empty {
   display: none;
+}
+
+/* ---------- Sign-in pages ---------- */
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-lg;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: $primary;
+    color: #fff;
+  }
+}
+
+.auth-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.auth-lead {
+  margin-bottom: 1.5rem;
+  color: $text-muted;
+}
+
+.auth-footnote {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: $text-muted;
+  text-align: center;
+}
+
+.otp-input {
+  font-family: $font-family-monospace;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.setup-steps {
+  padding-left: 1.1rem;
+
+  > li {
+    margin-bottom: 1.25rem;
+  }
+}
+
+.qr-frame {
+  width: 13rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  background: #fff;
+
+  .qr-code {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.secret-key {
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  list-style: none;
+  background: $gray-100;
+  border-radius: $border-radius;
+
+  code {
+    font-size: 1rem;
+    color: $body-color;
+  }
 }

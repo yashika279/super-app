@@ -1,0 +1,12 @@
+<% content_for :title, "Two-factor code" %>
+
+<h1 class="auth-title">Enter your code</h1>
+<p class="auth-lead">Open your authenticator app and enter the 6-digit code for <strong><%= @user.email_address %></strong>.</p>
+
+<%= form_with url: two_factor_challenge_path, class: "vstack gap-3" do %>
+  <%= render "two_factor/code_field", label: "Code", inputmode: "text" %>
+  <%= submit_tag "Sign in", class: "btn btn-primary w-100" %>
+<% end %>
+
+<p class="auth-footnote">No phone? Enter one of your recovery codes instead.</p>
+<p class="auth-footnote mt-1"><%= link_to "Start over", new_session_path %></p>

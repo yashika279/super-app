@@ -50,4 +50,12 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Fixed, non-secret Active Record encryption keys for tests only, so CI
+  # doesn't need the master key. Development/production keys are in credentials.
+  config.active_record.encryption.primary_key = "test-primary-key-not-a-secret-000"
+  config.active_record.encryption.deterministic_key = "test-deterministic-key-not-secret"
+  config.active_record.encryption.key_derivation_salt = "test-key-derivation-salt-not-secret"
+  # Let fixtures hold plain values for encrypted attributes (e.g. otp_secret)
+  config.active_record.encryption.encrypt_fixtures = true
 end
