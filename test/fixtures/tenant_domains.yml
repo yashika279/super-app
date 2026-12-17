@@ -1,0 +1,14 @@
+paws_default:
+  tenant: paws
+  hostname: paws-threads.localhost
+  primary: true
+
+paws_custom:
+  tenant: paws
+  hostname: shop.pawsandthreads.example
+  primary: false
+
+books_default:
+  tenant: books
+  hostname: corner-books.localhost
+  primary: true

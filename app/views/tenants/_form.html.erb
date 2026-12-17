@@ -1,0 +1,64 @@
+<%= form_with model: tenant, class: "vstack gap-3", data: { controller: "slug" } do |form| %>
+  <% if tenant.errors.any? %>
+    <div class="alert alert-danger mb-0" role="alert">
+      <p class="fw-semibold mb-1">Please fix <%= pluralize(tenant.errors.count, "problem") %>:</p>
+      <ul class="mb-0">
+        <% tenant.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <section class="panel p-4 vstack gap-3">
+    <h2 class="h6 fw-semibold mb-0">Store</h2>
+    <div>
+      <%= form.label :name, "Store name", class: "form-label" %>
+      <%= form.text_field :name, required: true, autofocus: tenant.new_record?, class: "form-control",
+                          data: { slug_target: "name", action: "input->slug#nameChanged" } %>
+    </div>
+
+    <div>
+      <%= form.label :slug, class: "form-label" %>
+      <% if tenant.new_record? %>
+        <%= form.text_field :slug, class: "form-control font-monospace", maxlength: Tenant::SLUG_LENGTH.max,
+                            pattern: "[a-z0-9]+(-[a-z0-9]+)*", spellcheck: false, autocomplete: "off",
+                            data: { slug_target: "slug", action: "input->slug#slugEdited" },
+                            aria: { describedby: "slug-help" } %>
+        <div id="slug-help" class="form-text">
+          Lowercase letters, numbers and dashes. Names the store's database and its
+          <code>&lt;slug&gt;.<%= Rails.configuration.x.store_base_domain %></code> address, so it
+          <strong>can't be changed later</strong>.
+        </div>
+      <% else %>
+        <input type="text" id="tenant_slug" class="form-control font-monospace" value="<%= tenant.slug %>" disabled>
+        <div class="form-text">Fixed when the tenant was created.</div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="panel p-4 vstack gap-3">
+    <h2 class="h6 fw-semibold mb-0">Store owner</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= form.label :owner_name, "Name", class: "form-label" %>
+        <%= form.text_field :owner_name, required: true, class: "form-control" %>
+      </div>
+      <div class="col-md-6">
+        <%= form.label :owner_email, "Email address", class: "form-label" %>
+        <%= form.email_field :owner_email, required: true, class: "form-control" %>
+      </div>
+    </div>
+    <div class="form-text mt-0">They become the store's first admin when it is set up.</div>
+  </section>
+
+  <section class="panel p-4">
+    <%= form.label :notes, "Internal notes", class: "form-label fw-semibold" %>
+    <%= form.text_area :notes, rows: 3, class: "form-control", placeholder: "Only platform staff see these." %>
+  </section>
+
+  <div class="d-flex gap-2">
+    <%= form.submit tenant.new_record? ? "Add tenant" : "Save details", class: "btn btn-primary" %>
+    <%= link_to "Cancel", tenant.new_record? ? tenants_path : tenant, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

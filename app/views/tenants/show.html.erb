@@ -1,0 +1,116 @@
+<% content_for :title, @tenant.name %>
+
+<div class="page-header">
+  <div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+      <li class="breadcrumb-item"><%= link_to "Tenants", tenants_path %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @tenant.name %></li>
+    </ol></nav>
+    <h1 class="d-flex align-items-center gap-2">
+      <%= @tenant.name %> <%= tenant_status_badge(@tenant.status) %>
+    </h1>
+    <p class="page-subtitle"><%= tenant_status_meaning(@tenant.status) %></p>
+  </div>
+  <%= link_to edit_tenant_path(@tenant), class: "btn btn-outline-secondary" do %>
+    <i class="bi bi-pencil me-1"></i> Edit details
+  <% end %>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7 vstack gap-3">
+    <section class="panel p-4">
+      <h2 class="h6 fw-semibold mb-3">Details</h2>
+      <dl class="row small mb-0 details-list">
+        <dt class="col-sm-4">Slug</dt>
+        <dd class="col-sm-8 font-monospace"><%= @tenant.slug %></dd>
+        <dt class="col-sm-4">Store database</dt>
+        <dd class="col-sm-8 font-monospace"><%= @tenant.database_name %></dd>
+        <dt class="col-sm-4">Owner</dt>
+        <dd class="col-sm-8"><%= @tenant.owner_name %> &middot; <%= mail_to @tenant.owner_email %></dd>
+        <dt class="col-sm-4">Added</dt>
+        <dd class="col-sm-8"><%= l(@tenant.created_at, format: :long) %></dd>
+        <% if @tenant.notes.present? %>
+          <dt class="col-sm-4">Notes</dt>
+          <dd class="col-sm-8 mb-0"><%= simple_format(@tenant.notes, class: "mb-1") %></dd>
+        <% end %>
+      </dl>
+    </section>
+
+    <section class="panel p-4" id="domains">
+      <h2 class="h6 fw-semibold mb-3">Domains</h2>
+      <ul class="list-group list-group-flush domain-list mb-3">
+        <% @tenant.domains.each do |domain| %>
+          <li class="list-group-item d-flex align-items-center gap-2 px-0">
+            <i class="bi bi-globe2 text-body-secondary"></i>
+            <span class="flex-grow-1 text-break"><%= store_link(domain.hostname) %></span>
+            <% if domain.primary? %>
+              <span class="badge text-bg-primary">Primary</span>
+            <% else %>
+              <%= button_to "Make primary", make_primary_tenant_domain_path(@tenant, domain), method: :patch,
+                            class: "btn btn-sm btn-link p-0" %>
+              <%= button_to tenant_domain_path(@tenant, domain), method: :delete, class: "btn btn-sm btn-link text-danger p-0 ms-2",
+                            aria: { label: "Remove #{domain.hostname}" },
+                            form: { data: { turbo_confirm: "Remove #{domain.hostname}? It will stop opening this store." } } do %>
+                <i class="bi bi-trash"></i>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+
+      <%= form_with model: TenantDomain.new, url: tenant_domains_path(@tenant), class: "row g-2" do |form| %>
+        <div class="col">
+          <%= form.label :hostname, "Add a custom domain", class: "visually-hidden" %>
+          <%= form.text_field :hostname, required: true, placeholder: "shop.example.com", spellcheck: false,
+                              autocomplete: "off", class: "form-control" %>
+        </div>
+        <div class="col-auto">
+          <%= form.submit "Add domain", class: "btn btn-outline-primary" %>
+        </div>
+      <% end %>
+      <p class="form-text mb-0 mt-2">The client points their domain's DNS at the store servers.</p>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel p-4" id="status">
+      <h2 class="h6 fw-semibold mb-3">Status</h2>
+      <p class="mb-2"><%= tenant_status_badge(@tenant.status) %></p>
+      <% if @tenant.status_changed_at %>
+        <p class="small text-body-secondary mb-3">
+          Changed <%= l(@tenant.status_changed_at, format: :long) %>
+          <% if @tenant.status_changed_by %>by <%= @tenant.status_changed_by.name %><% end %>.
+          <% if @tenant.status_reason.present? %>
+            <br>Reason: <q><%= @tenant.status_reason %></q>
+          <% end %>
+        </p>
+      <% end %>
+
+      <% if (choices = @tenant.manual_status_changes).any? %>
+        <%= form_with url: tenant_status_changes_path(@tenant), class: "vstack gap-2",
+                      data: { turbo_confirm: "Change the status of #{@tenant.name}?" } do |form| %>
+          <fieldset>
+            <legend class="form-label small mb-1">Change to</legend>
+            <% choices.each do |status| %>
+              <div class="form-check">
+                <%= form.radio_button :status, status, class: "form-check-input", required: true %>
+                <%= form.label "status_#{status}", class: "form-check-label" do %>
+                  <%= tenant_status_action(status) %>
+                  <span class="d-block small text-body-secondary"><%= tenant_status_meaning(status) %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </fieldset>
+          <div>
+            <%= form.label :reason, class: "form-label small" %>
+            <%= form.text_area :reason, rows: 2, class: "form-control",
+                               placeholder: "Required to suspend, deactivate or archive" %>
+          </div>
+          <%= form.submit "Change status", class: "btn btn-outline-primary" %>
+        <% end %>
+      <% else %>
+        <p class="small text-body-secondary mb-0">No further status changes are possible.</p>
+      <% end %>
+    </section>
+  </div>
+</div>

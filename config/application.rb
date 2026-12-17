@@ -11,6 +11,14 @@ module SuperApp
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Every tenant gets "<slug>.<store_base_domain>" as its first domain.
+    # "localhost" subdomains resolve to this machine, so they work in
+    # development without DNS; set STORE_BASE_DOMAIN in production.
+    config.x.store_base_domain = ENV["STORE_BASE_DOMAIN"].presence || "localhost"
+
+    # Show times to staff in India time (stored as UTC in the database).
+    config.time_zone = "Asia/Kolkata"
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

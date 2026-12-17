@@ -1,0 +1,111 @@
+# A client store. Each tenant gets its own database in the store app (named
+# after the slug) and one or more domains that point at it.
+class Tenant < ApplicationRecord
+  STATUSES = %w[pending provisioning active suspended deactivated archived].freeze
+
+  # Allowed status changes. "provisioning" is entered and left by the
+  # provisioning job (step 10), never by hand.
+  TRANSITIONS = {
+    "pending" => %w[provisioning active],
+    "provisioning" => %w[active pending],
+    "active" => %w[suspended deactivated],
+    "suspended" => %w[active deactivated],
+    "deactivated" => %w[active archived],
+    "archived" => []
+  }.freeze
+  SYSTEM_ONLY_STATUSES = %w[provisioning pending].freeze
+  REASON_REQUIRED = %w[suspended deactivated archived].freeze
+
+  SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+  SLUG_LENGTH = 3..40
+  # Would clash with platform or infrastructure hostnames
+  RESERVED_SLUGS = %w[admin api app assets cdn console help mail platform static status store support www].freeze
+
+  enum :status, STATUSES.index_by(&:itself), validate: true
+
+  belongs_to :status_changed_by, class_name: "User", optional: true
+  has_many :domains, -> { order(primary: :desc, hostname: :asc) }, class_name: "TenantDomain", inverse_of: :tenant
+  has_one :primary_domain, -> { where(primary: true) }, class_name: "TenantDomain", inverse_of: :tenant
+
+  # The store's database is named after these, so they never change
+  attr_readonly :slug, :database_name
+
+  normalizes :slug, with: ->(slug) { slug.strip.downcase }
+  normalizes :owner_email, with: ->(email) { email.strip.downcase }
+
+  before_validation :fill_in_slug, :fill_in_database_name, on: :create
+  after_create :add_default_domain
+
+  validates :name, :owner_name, presence: true
+  validates :owner_email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :slug, presence: true, uniqueness: true, length: { in: SLUG_LENGTH },
+                   format: { with: SLUG_FORMAT, message: "can only use lowercase letters, numbers and single dashes" },
+                   exclusion: { in: RESERVED_SLUGS, message: "is reserved" }
+  validates :database_name, presence: true, uniqueness: true
+  validate :default_hostname_available, on: :create
+  validate :starts_pending, on: :create
+  validate :status_change_allowed, on: :update, if: :status_changed?
+  validates :status_reason, presence: { message: "is required for this status" },
+                            if: -> { status_changed? && REASON_REQUIRED.include?(status) }
+
+  scope :search, ->(query) {
+    like = "%#{sanitize_sql_like(query.to_s.strip.downcase)}%"
+    hostnames = TenantDomain.where(TenantDomain.arel_table[:hostname].matches(like)).select(:tenant_id)
+    where(arel_table[:name].matches(like)).or(where(arel_table[:slug].matches(like))).or(where(id: hostnames))
+  }
+
+  def self.slug_from(name)
+    name.to_s.parameterize.first(SLUG_LENGTH.max).delete_suffix("-")
+  end
+
+  def to_param
+    slug
+  end
+
+  def default_hostname
+    "#{slug}.#{Rails.configuration.x.store_base_domain}"
+  end
+
+  # Status changes staff can make from the console right now.
+  def manual_status_changes
+    TRANSITIONS.fetch(status) - SYSTEM_ONLY_STATUSES
+  end
+
+  def change_status!(new_status, reason:, by:)
+    self.status = new_status
+    self.status_reason = reason.presence
+    self.status_changed_at = Time.current
+    self.status_changed_by = by
+    save!
+  end
+
+  private
+    def fill_in_slug
+      self.slug = self.class.slug_from(name) if slug.blank?
+    end
+
+    def fill_in_database_name
+      self.database_name = "store_#{slug.tr("-", "_")}" if slug.present?
+    end
+
+    def add_default_domain
+      domains.create!(hostname: default_hostname, primary: true)
+    end
+
+    def default_hostname_available
+      return if slug.blank?
+
+      errors.add(:slug, "gives #{default_hostname}, which another tenant already uses") if TenantDomain.exists?(hostname: default_hostname)
+    end
+
+    def starts_pending
+      errors.add(:status, "must start as pending") unless pending?
+    end
+
+    def status_change_allowed
+      from, to = status_change_to_be_saved
+      return if TRANSITIONS.fetch(from, []).include?(to)
+
+      errors.add(:status, "can't change from #{from} to #{to}")
+    end
+end

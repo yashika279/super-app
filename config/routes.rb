@@ -6,6 +6,16 @@ Rails.application.routes.draw do
     resource :setup, only: %i[ new create ]
   end
 
+  # Client stores; never deleted, only archived
+  resources :tenants, except: :destroy do
+    scope module: :tenants do
+      resources :status_changes, only: :create
+      resources :domains, only: %i[ create destroy ] do
+        patch :make_primary, on: :member
+      end
+    end
+  end
+
   # The signed-in user's own sign-in security
   resource :security, only: :show
   resource :recovery_codes, only: %i[ show create ]
