@@ -1,0 +1,12 @@
+<% provider = integration.provider_info %>
+<div class="page-header">
+  <div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+      <li class="breadcrumb-item"><%= link_to "Tenants", tenants_path %></li>
+      <li class="breadcrumb-item"><%= link_to @tenant.name, tenant_path(@tenant, anchor: "integrations") %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= provider.name %></li>
+    </ol></nav>
+    <h1><%= title %></h1>
+    <p class="page-subtitle"><%= provider.category %> &middot; <%= provider.description %></p>
+  </div>
+</div>

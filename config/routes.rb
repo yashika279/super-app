@@ -13,8 +13,12 @@ Rails.application.routes.draw do
       resources :domains, only: %i[ create destroy ] do
         patch :make_primary, on: :member
       end
+      resources :integrations, only: %i[ new create edit update destroy ], param: :provider
     end
   end
+
+  # Read-only list of every tenant's integrations
+  get "integrations", to: "integrations_overview#index", as: :integrations
 
   # The signed-in user's own sign-in security
   resource :security, only: :show
