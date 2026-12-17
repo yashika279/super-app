@@ -1,0 +1,12 @@
+<% content_for :title, "New tenant" %>
+
+<div class="page-header">
+  <div>
+    <h1>New tenant</h1>
+    <p class="page-subtitle">The tenant starts as pending; nothing is set up in the store yet.</p>
+  </div>
+</div>
+
+<div class="form-column">
+  <%= render "form", tenant: @tenant %>
+</div>

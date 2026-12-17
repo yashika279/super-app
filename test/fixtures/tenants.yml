@@ -1,0 +1,18 @@
+paws:
+  name: Paws & Threads
+  slug: paws-threads
+  database_name: store_paws_threads
+  status: active
+  owner_name: Riya Mehta
+  owner_email: riya@pawsandthreads.example
+
+books:
+  name: Corner Books
+  slug: corner-books
+  database_name: store_corner_books
+  status: suspended
+  status_reason: Unpaid invoice
+  status_changed_at: <%= 2.days.ago.to_fs(:db) %>
+  status_changed_by: one
+  owner_name: Kabir Shah
+  owner_email: kabir@cornerbooks.example

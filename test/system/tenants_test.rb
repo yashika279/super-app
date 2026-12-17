@@ -1,0 +1,30 @@
+require "application_system_test_case"
+
+class TenantsTest < ApplicationSystemTestCase
+  setup { sign_in_as users(:one) }
+
+  test "add a tenant, then suspend it" do
+    click_on "Tenants"
+    click_on "New tenant"
+
+    fill_in "Store name", with: "Happy Tails & Co"
+    assert_field "Slug", with: "happy-tails-co" # suggested as you type
+    fill_in "tenant_owner_name", with: "Asha Rao"
+    fill_in "tenant_owner_email", with: "asha@happytails.example"
+    click_on "Add tenant"
+
+    assert_text "Happy Tails & Co was added as pending."
+    assert_text "happy-tails-co.localhost"
+    assert_text "store_happy_tails_co"
+
+    choose "Activate"
+    accept_confirm { click_on "Change status" }
+    assert_text "is now active"
+
+    choose "Suspend"
+    fill_in "Reason", with: "Unpaid invoice"
+    accept_confirm { click_on "Change status" }
+    assert_text "is now suspended"
+    assert_text "Reason: Unpaid invoice"
+  end
+end

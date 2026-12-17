@@ -1,0 +1,79 @@
+<% content_for :title, "Tenants" %>
+
+<div class="page-header">
+  <div>
+    <h1>Tenants</h1>
+    <p class="page-subtitle">Client stores, their domains and status.</p>
+  </div>
+  <%= link_to new_tenant_path, class: "btn btn-primary" do %>
+    <i class="bi bi-plus-lg me-1"></i> New tenant
+  <% end %>
+</div>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <nav class="nav nav-pills status-tabs" aria-label="Filter by status">
+    <%= link_to tenants_path(q: @query.presence), class: [ "nav-link", { active: @status.nil? } ] do %>
+      All <span class="count"><%= @status_counts.values.sum %></span>
+    <% end %>
+    <% Tenant::STATUSES.each do |status| %>
+      <% next if @status_counts[status].to_i.zero? && @status != status %>
+      <%= link_to tenants_path(status: status, q: @query.presence), class: [ "nav-link", { active: @status == status } ] do %>
+        <%= status.humanize %> <span class="count"><%= @status_counts[status].to_i %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%= form_with url: tenants_path, method: :get, class: "search-form", role: "search" do |form| %>
+    <%= form.hidden_field :status, value: @status if @status %>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <%= form.search_field :q, value: @query, placeholder: "Name, slug or domain", class: "form-control",
+                            "aria-label": "Search tenants" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @tenants.any? %>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tenants-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Primary domain</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Added</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tenants.each do |tenant| %>
+            <tr>
+              <td>
+                <%= link_to tenant.name, tenant, class: "fw-semibold" %>
+                <div class="small text-body-secondary"><%= tenant.slug %></div>
+              </td>
+              <td class="small"><%= tenant.primary_domain&.hostname %></td>
+              <td class="small"><%= tenant.owner_name %></td>
+              <td><%= tenant_status_badge(tenant.status) %></td>
+              <td class="small text-body-secondary text-end text-nowrap"><%= l(tenant.created_at.to_date, format: :long) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% elsif @status_counts.empty? %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-shop"></i></div>
+    <h2>No tenants yet</h2>
+    <p class="mb-3">Add a client store to give it a domain and track its status.</p>
+    <%= link_to "New tenant", new_tenant_path, class: "btn btn-primary" %>
+  </section>
+<% else %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-search"></i></div>
+    <h2>No matching tenants</h2>
+    <p><%= link_to "Clear the search and filters", tenants_path %></p>
+  </section>
+<% end %>

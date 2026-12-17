@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_081428) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_102236) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,6 +32,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_081428) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "tenant_domains", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "hostname", null: false
+    t.boolean "primary", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hostname"], name: "index_tenant_domains_on_hostname", unique: true
+    t.index ["tenant_id"], name: "index_tenant_domains_on_tenant_id"
+    t.index ["tenant_id"], name: "index_tenant_domains_one_primary", unique: true, where: "\"primary\""
+  end
+
+  create_table "tenants", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "database_name", null: false
+    t.string "status", default: "pending", null: false
+    t.text "status_reason"
+    t.datetime "status_changed_at"
+    t.bigint "status_changed_by_id"
+    t.string "owner_name", null: false
+    t.string "owner_email", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["database_name"], name: "index_tenants_on_database_name", unique: true
+    t.index ["slug"], name: "index_tenants_on_slug", unique: true
+    t.index ["status"], name: "index_tenants_on_status"
+    t.index ["status_changed_by_id"], name: "index_tenants_on_status_changed_by_id"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'provisioning'::character varying, 'active'::character varying, 'suspended'::character varying, 'deactivated'::character varying, 'archived'::character varying]::text[])", name: "tenants_status_valid"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email_address", null: false
@@ -46,4 +77,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_081428) do
 
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "tenant_domains", "tenants"
+  add_foreign_key "tenants", "users", column: "status_changed_by_id"
 end

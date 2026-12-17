@@ -5,10 +5,45 @@
     <h1>Dashboard</h1>
     <p class="page-subtitle">Every client store, its status and its integrations, in one place.</p>
   </div>
+  <% if @status_counts.any? %>
+    <%= link_to new_tenant_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-lg me-1"></i> New tenant
+    <% end %>
+  <% end %>
 </div>
 
-<section class="panel empty-state">
-  <div class="empty-icon"><i class="bi bi-shop"></i></div>
-  <h2>No tenants yet</h2>
-  <p>Client stores you onboard will appear here with their status, domains and integrations.</p>
-</section>
+<% if @status_counts.empty? %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-shop"></i></div>
+    <h2>No tenants yet</h2>
+    <p class="mb-3">Client stores you onboard will appear here with their status, domains and integrations.</p>
+    <%= link_to "Add the first tenant", new_tenant_path, class: "btn btn-primary" %>
+  </section>
+<% else %>
+  <div class="stat-grid mb-4">
+    <% %w[active pending suspended deactivated].each do |status| %>
+      <%= link_to tenants_path(status: status), class: "panel stat-tile" do %>
+        <span class="stat-label"><%= status.humanize %></span>
+        <span class="stat-value"><%= @status_counts[status].to_i %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <section class="panel">
+    <div class="d-flex align-items-center justify-content-between px-4 pt-3 pb-2">
+      <h2 class="h6 fw-semibold mb-0">Recently added</h2>
+      <%= link_to "All tenants", tenants_path, class: "small" %>
+    </div>
+    <ul class="list-group list-group-flush">
+      <% @recent_tenants.each do |tenant| %>
+        <li class="list-group-item d-flex align-items-center gap-3 px-4">
+          <div class="flex-grow-1">
+            <%= link_to tenant.name, tenant, class: "fw-semibold" %>
+            <div class="small text-body-secondary"><%= tenant.primary_domain&.hostname %></div>
+          </div>
+          <%= tenant_status_badge(tenant.status) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
