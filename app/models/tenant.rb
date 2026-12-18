@@ -27,6 +27,7 @@ class Tenant < ApplicationRecord
   has_many :domains, -> { order(primary: :desc, hostname: :asc) }, class_name: "TenantDomain", inverse_of: :tenant
   has_one :primary_domain, -> { where(primary: true) }, class_name: "TenantDomain", inverse_of: :tenant
   has_many :integrations, -> { ordered }, inverse_of: :tenant
+  has_many :audit_events # the activity log; kept forever, like the tenant
 
   # The store's database is named after these, so they never change
   attr_readonly :slug, :database_name
@@ -34,8 +35,13 @@ class Tenant < ApplicationRecord
   normalizes :slug, with: ->(slug) { slug.strip.downcase }
   normalizes :owner_email, with: ->(email) { email.strip.downcase }
 
+  # Fields whose changes the activity log shows as "Edited tenant details"
+  AUDITED_ATTRIBUTES = %w[name owner_name owner_email notes].freeze
+
   before_validation :fill_in_slug, :fill_in_database_name, on: :create
+  after_create :audit_created # before add_default_domain, so the log reads in order
   after_create :add_default_domain
+  after_update :audit_updated
 
   validates :name, :owner_name, presence: true
   validates :owner_email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
@@ -87,6 +93,24 @@ class Tenant < ApplicationRecord
 
     def fill_in_database_name
       self.database_name = "store_#{slug.tr("-", "_")}" if slug.present?
+    end
+
+    def audit_created
+      AuditEvent.record!("tenant.created", tenant: self, subject: name, details: { "slug" => slug })
+    end
+
+    def audit_updated
+      if saved_change_to_status?
+        from, to = saved_change_to_status
+        AuditEvent.record!("tenant.status_changed", tenant: self, subject: name,
+                           details: { "from" => from, "to" => to, "reason" => status_reason }.compact)
+      end
+
+      changes = saved_changes.slice(*AUDITED_ATTRIBUTES)
+      return if changes.empty?
+
+      AuditEvent.record!("tenant.updated", tenant: self, subject: name,
+                         details: { "changes" => AuditEvent.changes_for(self, changes) })
     end
 
     def add_default_domain

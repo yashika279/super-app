@@ -21,6 +21,10 @@ class TenantDomain < ApplicationRecord
 
   before_destroy :keep_primary
 
+  after_create { audit("domain.added") }
+  after_update { audit("domain.made_primary") if saved_change_to_primary?(to: true) }
+  after_destroy { audit("domain.removed") }
+
   def make_primary!
     transaction do
       tenant.domains.where(primary: true).where.not(id: id).update_all(primary: false, updated_at: Time.current)
@@ -29,6 +33,10 @@ class TenantDomain < ApplicationRecord
   end
 
   private
+    def audit(action)
+      AuditEvent.record!(action, tenant: tenant, subject: hostname)
+    end
+
     def keep_primary
       return unless primary?
 

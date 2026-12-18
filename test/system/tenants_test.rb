@@ -26,5 +26,10 @@ class TenantsTest < ApplicationSystemTestCase
     accept_confirm { click_on "Change status" }
     assert_text "is now suspended"
     assert_text "Reason: Unpaid invoice"
+
+    within("#activity") { assert_text "Changed tenant status · Happy Tails & Co · Active → Suspended" }
+    click_on "Activity"
+    assert_text "Added tenant · Happy Tails & Co"
+    assert_text "Added domain · happy-tails-co.localhost"
   end
 end

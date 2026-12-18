@@ -13,6 +13,7 @@ class SessionsController < ApplicationController
       start_pending_sign_in_for(user)
       redirect_to user.two_factor_enabled? ? new_two_factor_challenge_path : new_two_factor_setup_path
     else
+      record_failed_sign_in(User.find_by(email_address: params[:email_address].to_s.strip.downcase), stage: "password")
       redirect_to new_session_path, alert: "Try another email address or password."
     end
   end

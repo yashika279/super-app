@@ -402,3 +402,33 @@ $link-hover-decoration: underline;
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* ---------- Activity log ---------- */
+
+.audit-list .audit-event {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.audit-icon {
+  flex: 0 0 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: $gray-100;
+  color: $text-muted;
+}
+
+.audit-details {
+  margin-top: 0.25rem;
+
+  .audit-value {
+    word-break: break-word;
+  }
+}
+
+.min-w-0 {
+  min-width: 0;
+}

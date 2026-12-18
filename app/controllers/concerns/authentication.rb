@@ -60,10 +60,19 @@ module Authentication
       @pending_sign_in_user ||= User.find_by(id: pending["user_id"])
     end
 
-    # Step 2 passed: create the real session.
-    def complete_sign_in_for(user)
+    # Step 2 passed: create the real session. `method` is how the code was
+    # checked, for the activity log.
+    def complete_sign_in_for(user, method:)
       session.delete(:pending_sign_in)
-      start_new_session_for(user)
+      start_new_session_for(user).tap do
+        AuditEvent.record!("auth.signed_in", user: user, details: { "method" => method })
+      end
+    end
+
+    # A wrong password or code. `user` is nil when the email matches no account.
+    def record_failed_sign_in(user, stage:)
+      AuditEvent.record!("auth.sign_in_failed", user: user, actor_name: user ? nil : "Unknown email",
+                                                details: { "stage" => stage })
     end
 
     def start_new_session_for(user)
@@ -75,6 +84,7 @@ module Authentication
     end
 
     def terminate_session
+      AuditEvent.record!("auth.signed_out")
       Current.session.destroy
       cookies.delete(:session_id)
       reset_session

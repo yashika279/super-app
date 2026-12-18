@@ -19,6 +19,10 @@ class Integration < ApplicationRecord
   validates :provider, inclusion: { in: IntegrationProvider.keys }, uniqueness: { scope: :tenant_id }
   validate :fields_valid, if: :provider_info
 
+  after_create { audit("integration.added") }
+  after_update { audit("integration.updated") }
+  after_destroy { AuditEvent.record!("integration.removed", tenant: tenant, subject: provider_name) }
+
   def to_param
     provider
   end
@@ -31,8 +35,10 @@ class Integration < ApplicationRecord
   def assign_secrets(values, by:)
     allowed = provider_info&.secret_fields&.map(&:key) || []
     changes = values.to_h.stringify_keys.slice(*allowed).transform_values { |v| v.to_s.strip }.compact_blank
-    return if changes.empty? || changes.all? { |key, value| secrets[key] == value }
+    changes = changes.reject { |key, value| secrets[key] == value }
+    return if changes.empty?
 
+    @changed_secret_keys = changed_secret_keys | changes.keys
     self.credentials = secrets.merge(changes).to_json
     self.credentials_updated_at = Time.current
     self.credentials_updated_by = by
@@ -65,6 +71,40 @@ class Integration < ApplicationRecord
   end
 
   private
+    def changed_secret_keys
+      @changed_secret_keys ||= []
+    end
+
+    # The log gets labels of changed settings and of secrets that were set or
+    # replaced, never secret values.
+    def audit(action)
+      details = {}
+      changes = saved_changes.slice("enabled").transform_keys { "Enabled" }
+      changes.merge!(setting_changes) if saved_change_to_settings?
+      details["changes"] = changes if changes.any?
+      details["secrets_changed"] = changed_secret_keys.map { |key| field_label(key) } if changed_secret_keys.any?
+      @changed_secret_keys = nil
+
+      return if details.empty? && action == "integration.updated"
+
+      AuditEvent.record!(action, tenant: tenant, subject: provider_name, details: details)
+    end
+
+    def provider_name
+      provider_info&.name || provider
+    end
+
+    def setting_changes
+      old, new = saved_change_to_settings.map(&:to_h)
+      (old.keys | new.keys).filter_map do |key|
+        [ field_label(key), [ AuditEvent.clip(old[key]), AuditEvent.clip(new[key]) ] ] if old[key] != new[key]
+      end.to_h
+    end
+
+    def field_label(key)
+      provider_info&.fields&.find { it.key == key }&.label || key
+    end
+
     # Decrypted secrets; server-side only (the store config API in step 8).
     def secrets
       @secrets ||= credentials.present? ? JSON.parse(credentials) : {}
