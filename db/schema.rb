@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_102236) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_112903) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "integrations", force: :cascade do |t|
+    t.bigint "tenant_id", null: false
+    t.string "provider", null: false
+    t.boolean "enabled", default: true, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.text "credentials"
+    t.datetime "credentials_updated_at"
+    t.bigint "credentials_updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["credentials_updated_by_id"], name: "index_integrations_on_credentials_updated_by_id"
+    t.index ["provider"], name: "index_integrations_on_provider"
+    t.index ["tenant_id", "provider"], name: "index_integrations_on_tenant_id_and_provider", unique: true
+  end
 
   create_table "recovery_codes", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -75,6 +90,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_102236) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "integrations", "tenants"
+  add_foreign_key "integrations", "users", column: "credentials_updated_by_id"
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "tenant_domains", "tenants"

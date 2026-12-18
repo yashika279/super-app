@@ -1,0 +1,79 @@
+<% provider = integration.provider_info %>
+
+<%= form_with model: integration, url: integration.new_record? ? tenant_integrations_path(@tenant) : tenant_integration_path(@tenant, integration),
+              scope: :integration, class: "vstack gap-3" do |form| %>
+  <%= form.hidden_field :provider if integration.new_record? %>
+
+  <% if integration.errors.any? %>
+    <div class="alert alert-danger mb-0" role="alert">
+      <p class="fw-semibold mb-1">Please fix <%= pluralize(integration.errors.count, "problem") %>:</p>
+      <ul class="mb-0">
+        <% integration.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if provider.setting_fields.any? %>
+    <section class="panel p-4 vstack gap-3">
+      <h2 class="h6 fw-semibold mb-0">Settings</h2>
+      <%= form.fields_for :settings do |settings| %>
+        <% provider.setting_fields.each do |field| %>
+          <div>
+            <%= settings.label field.key, field.label, class: "form-label" %>
+            <%= settings.text_field field.key, value: integration.settings[field.key], required: field.required,
+                                    placeholder: field.placeholder, spellcheck: false, autocomplete: "off",
+                                    class: "form-control" %>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="panel p-4 vstack gap-3">
+    <div>
+      <h2 class="h6 fw-semibold mb-1">Secret keys</h2>
+      <p class="small text-body-secondary mb-0">
+        <i class="bi bi-lock"></i>
+        Stored encrypted and never shown again.
+        <% if integration.persisted? %>Leave a field blank to keep the saved key.<% end %>
+      </p>
+    </div>
+    <%= form.fields_for :credentials do |credentials| %>
+      <% provider.secret_fields.each do |field| %>
+        <% saved = integration.masked_secret(field.key) %>
+        <div>
+          <%= credentials.label field.key, class: "form-label" do %>
+            <%= field.label %>
+            <% unless field.required %><span class="text-body-secondary small">(optional)</span><% end %>
+          <% end %>
+          <%# Never pre-filled; "new-password" stops browsers autofilling a staff password here %>
+          <%= credentials.password_field field.key, value: nil, autocomplete: "new-password", spellcheck: false,
+                                        required: field.required && saved.nil?,
+                                        placeholder: saved ? "Saved: #{saved} (leave blank to keep)" : field.placeholder,
+                                        class: "form-control font-monospace" %>
+        </div>
+      <% end %>
+    <% end %>
+    <% if integration.credentials_updated_at %>
+      <p class="small text-body-secondary mb-0">
+        Keys last changed <%= l(integration.credentials_updated_at, format: :long) %>
+        <% if integration.credentials_updated_by %>by <%= integration.credentials_updated_by.name %><% end %>.
+      </p>
+    <% end %>
+  </section>
+
+  <section class="panel p-4">
+    <div class="form-check form-switch mb-0">
+      <%= form.check_box :enabled, class: "form-check-input", role: "switch" %>
+      <%= form.label :enabled, "Turned on", class: "form-check-label" %>
+      <div class="form-text mt-0">When off, the store doesn't use this service, but the keys are kept.</div>
+    </div>
+  </section>
+
+  <div class="d-flex gap-2">
+    <%= form.submit integration.new_record? ? "Add #{provider.name}" : "Save", class: "btn btn-primary" %>
+    <%= link_to "Cancel", tenant_path(@tenant, anchor: "integrations"), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

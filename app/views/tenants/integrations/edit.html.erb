@@ -1,0 +1,13 @@
+<% content_for :title, "#{@integration.provider_info.name} for #{@tenant.name}" %>
+<%= render "header", integration: @integration, title: @integration.provider_info.name %>
+<div class="form-column">
+  <%= render "form", integration: @integration %>
+
+  <section class="panel p-4 mt-4 border-danger-subtle">
+    <h2 class="h6 fw-semibold">Remove <%= @integration.provider_info.name %></h2>
+    <p class="small text-body-secondary">Deletes the saved keys. The store stops using this service.</p>
+    <%= button_to "Remove integration", tenant_integration_path(@tenant, @integration), method: :delete,
+                  class: "btn btn-outline-danger btn-sm",
+                  form: { data: { turbo_confirm: "Remove #{@integration.provider_info.name} and delete its keys?" } } %>
+  </section>
+</div>

@@ -26,6 +26,7 @@ class Tenant < ApplicationRecord
   belongs_to :status_changed_by, class_name: "User", optional: true
   has_many :domains, -> { order(primary: :desc, hostname: :asc) }, class_name: "TenantDomain", inverse_of: :tenant
   has_one :primary_domain, -> { where(primary: true) }, class_name: "TenantDomain", inverse_of: :tenant
+  has_many :integrations, -> { ordered }, inverse_of: :tenant
 
   # The store's database is named after these, so they never change
   attr_readonly :slug, :database_name

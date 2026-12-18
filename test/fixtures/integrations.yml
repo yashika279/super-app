@@ -1,0 +1,16 @@
+# Secrets here are plain JSON; encrypt_fixtures encrypts them on load.
+paws_razorpay:
+  tenant: paws
+  provider: razorpay
+  enabled: true
+  settings: { "key_id": "rzp_live_PAWS1234" }
+  credentials: '{"key_secret":"rzp-secret-value-ABCD1234","webhook_secret":"short"}'
+  credentials_updated_at: <%= 3.days.ago.to_fs(:db) %>
+  credentials_updated_by: one
+
+paws_sendgrid:
+  tenant: paws
+  provider: sendgrid
+  enabled: false
+  settings: { "from_email": "orders@pawsandthreads.example" }
+  credentials: '{"api_key":"SG.sendgrid-api-key-WXYZ9876"}'

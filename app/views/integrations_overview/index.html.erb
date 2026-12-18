@@ -1,0 +1,63 @@
+<% content_for :title, "Integrations" %>
+
+<div class="page-header">
+  <div>
+    <h1>Integrations</h1>
+    <p class="page-subtitle">Third-party services connected to each store. Add or change them from the tenant's page.</p>
+  </div>
+</div>
+
+<nav class="nav nav-pills status-tabs mb-3" aria-label="Filter by provider">
+  <%= link_to integrations_path, class: [ "nav-link", { active: @provider.nil? } ] do %>
+    All <span class="count"><%= @provider_counts.values.sum %></span>
+  <% end %>
+  <% IntegrationProvider.all.each do |provider| %>
+    <% next unless @provider_counts[provider.key] %>
+    <%= link_to integrations_path(provider: provider.key), class: [ "nav-link", { active: @provider == provider } ] do %>
+      <%= provider.name %> <span class="count"><%= @provider_counts[provider.key] %></span>
+    <% end %>
+  <% end %>
+</nav>
+
+<% if @integrations.any? %>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tenants-table">
+        <thead>
+          <tr>
+            <th scope="col">Tenant</th>
+            <th scope="col">Service</th>
+            <th scope="col">Category</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Keys changed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @integrations.each do |integration| %>
+            <tr>
+              <td>
+                <%= link_to integration.tenant.name, tenant_path(integration.tenant, anchor: "integrations"), class: "fw-semibold" %>
+                <div><%= tenant_status_badge(integration.tenant.status) %></div>
+              </td>
+              <td><%= link_to integration.provider_info.name, edit_tenant_integration_path(integration.tenant, integration) %></td>
+              <td class="small"><%= integration.provider_info.category %></td>
+              <td>
+                <%= integration_status_badge(integration) %>
+                <% if integration.test_mode? %><span class="badge text-bg-info">Test keys</span><% end %>
+              </td>
+              <td class="small text-body-secondary text-end text-nowrap">
+                <%= integration.credentials_updated_at ? l(integration.credentials_updated_at.to_date, format: :long) : "—" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-plug"></i></div>
+    <h2>No integrations yet</h2>
+    <p>Open a tenant and use <strong>Add integration</strong> to connect payments, email, SMS or shipping.</p>
+  </section>
+<% end %>

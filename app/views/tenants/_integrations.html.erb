@@ -1,0 +1,54 @@
+<section class="panel p-4" id="integrations">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h6 fw-semibold mb-0">Integrations</h2>
+    <% available = IntegrationProvider.all.reject { |p| tenant.integrations.any? { |i| i.provider == p.key } } %>
+    <% if available.any? %>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          Add integration
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% available.group_by(&:category).each do |category, providers| %>
+            <li><h6 class="dropdown-header"><%= category %></h6></li>
+            <% providers.each do |provider| %>
+              <li><%= link_to provider.name, new_tenant_integration_path(tenant, provider: provider.key), class: "dropdown-item" %></li>
+            <% end %>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <% if tenant.integrations.any? %>
+    <ul class="list-group list-group-flush integration-list">
+      <% tenant.integrations.each do |integration| %>
+        <% provider = integration.provider_info %>
+        <li class="list-group-item px-0 d-flex align-items-start gap-3">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <%= link_to provider.name, edit_tenant_integration_path(tenant, integration), class: "fw-semibold" %>
+              <span class="small text-body-secondary"><%= provider.category %></span>
+              <%= integration_status_badge(integration) %>
+              <% if integration.test_mode? %><span class="badge text-bg-info">Test keys</span><% end %>
+            </div>
+            <div class="small text-body-secondary font-monospace mt-1">
+              <% provider.setting_fields.each do |field| %>
+                <% if (value = integration.settings[field.key]).present? %>
+                  <span class="me-3"><%= field.label %>: <%= value %></span>
+                <% end %>
+              <% end %>
+              <% provider.secret_fields.each do |field| %>
+                <% if (masked = integration.masked_secret(field.key)) %>
+                  <span class="me-3"><%= field.label %>: <%= masked %></span>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+          <%= link_to "Edit", edit_tenant_integration_path(tenant, integration), class: "btn btn-sm btn-link" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="small text-body-secondary mb-0">No integrations yet. Add payments, email, SMS or shipping for this store.</p>
+  <% end %>
+</section>

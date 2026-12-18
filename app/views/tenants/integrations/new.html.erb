@@ -1,0 +1,3 @@
+<% content_for :title, "Add #{@integration.provider_info.name} for #{@tenant.name}" %>
+<%= render "header", integration: @integration, title: "Add #{@integration.provider_info.name}" %>
+<div class="form-column"><%= render "form", integration: @integration %></div>
