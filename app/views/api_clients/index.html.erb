@@ -1,0 +1,76 @@
+<% content_for :title, "API clients" %>
+
+<div class="page-header">
+  <div>
+    <h1>API clients</h1>
+    <p class="page-subtitle">
+      Apps that read tenant config from <code>/api/v1</code>. Their tokens can read integration keys, so treat them like passwords.
+    </p>
+  </div>
+  <%= link_to new_api_client_path, class: "btn btn-primary" do %>
+    <i class="bi bi-plus-lg me-1"></i> New API client
+  <% end %>
+</div>
+
+<% if @new_token %>
+  <section class="alert alert-success" id="new-token" role="status">
+    <h2 class="h6 fw-semibold">Token for <%= @new_token["name"] %></h2>
+    <p class="small mb-2">Copy it now and store it as a secret in that app (e.g. <code>PLATFORM_API_TOKEN</code>). It won't be shown again.</p>
+    <code class="d-block p-2 bg-white border rounded text-break user-select-all"><%= @new_token["token"] %></code>
+  </section>
+<% end %>
+
+<% if @api_clients.any? %>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 tenants-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Token</th>
+            <th scope="col">Last used</th>
+            <th scope="col">Created</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @api_clients.each do |client| %>
+            <tr id="<%= dom_id(client) %>" class="<%= "text-body-secondary" if client.revoked? %>">
+              <td class="fw-semibold">
+                <%= client.name %>
+                <% if client.revoked? %><span class="badge text-bg-secondary ms-1">Revoked</span><% end %>
+              </td>
+              <td class="font-monospace small"><%= client.masked_token %></td>
+              <td class="small">
+                <% if client.last_used_at %>
+                  <%= time_ago_in_words(client.last_used_at) %> ago
+                  <div class="text-body-secondary"><%= client.last_used_ip %></div>
+                <% else %>
+                  Never
+                <% end %>
+              </td>
+              <td class="small">
+                <%= l(client.created_at.to_date, format: :long) %>
+                <% if client.created_by %><div class="text-body-secondary">by <%= client.created_by.name %></div><% end %>
+              </td>
+              <td class="text-end">
+                <% if client.revoked? %>
+                  <span class="small">Revoked <%= l(client.revoked_at.to_date, format: :long) %></span>
+                <% else %>
+                  <%= button_to "Revoke", api_client_path(client), method: :delete, class: "btn btn-sm btn-outline-danger",
+                                form: { data: { turbo_confirm: "Revoke #{client.name}? Apps using this token will stop getting config right away." } } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-key"></i></div>
+    <h2>No API clients yet</h2>
+    <p>Create one for the store app so it can read each tenant's domains, status and integration keys.</p>
+  </section>
+<% end %>

@@ -22,14 +22,17 @@ class AuditEvent < ApplicationRecord
     "auth.recovery_codes_regenerated" => "Made new recovery codes",
     "staff.created" => "Created staff account",
     "staff.password_reset" => "Reset staff password",
-    "staff.two_factor_reset" => "Reset staff two-factor"
+    "staff.two_factor_reset" => "Reset staff two-factor",
+    "api_client.created" => "Created API client",
+    "api_client.revoked" => "Revoked API client"
   }.freeze
 
   # Filters on the activity page.
   CATEGORIES = {
     "tenants" => %w[tenant. domain.],
     "integrations" => %w[integration.],
-    "sign_ins" => %w[auth. staff.]
+    "sign_ins" => %w[auth. staff.],
+    "api" => %w[api_client.]
   }.freeze
 
   MAX_VALUE_LENGTH = 300

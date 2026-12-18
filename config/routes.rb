@@ -23,6 +23,16 @@ Rails.application.routes.draw do
   # Activity log (append-only)
   resources :audit_events, only: :index, path: "activity"
 
+  # Tokens for apps that read tenant config (the store app)
+  resources :api_clients, only: %i[ index new create destroy ]
+
+  # Config API for the store app; bearer-token auth (Api::BaseController)
+  namespace :api do
+    namespace :v1 do
+      resources :tenants, only: %i[ index show ], param: :slug
+    end
+  end
+
   # The signed-in user's own sign-in security
   resource :security, only: :show
   resource :recovery_codes, only: %i[ show create ]

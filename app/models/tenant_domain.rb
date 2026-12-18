@@ -4,7 +4,7 @@ class TenantDomain < ApplicationRecord
   LABEL = /[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?/
   HOSTNAME_FORMAT = /\A(?=.{1,253}\z)#{LABEL}(?:\.#{LABEL})+\z/
 
-  belongs_to :tenant
+  belongs_to :tenant, touch: true # bumps the tenant's config version for the store API
 
   # Accepts pasted URLs: "https://Shop.Example.com:443/path" -> "shop.example.com"
   normalizes :hostname, with: ->(value) {

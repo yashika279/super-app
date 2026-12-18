@@ -1,0 +1,30 @@
+<% content_for :title, "New API client" %>
+
+<div class="page-header">
+  <div>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+      <li class="breadcrumb-item"><%= link_to "API clients", api_clients_path %></li>
+      <li class="breadcrumb-item active" aria-current="page">New</li>
+    </ol></nav>
+    <h1>New API client</h1>
+    <p class="page-subtitle">Makes a token an app can use to read tenant config, including integration keys.</p>
+  </div>
+</div>
+
+<div class="form-column">
+  <%= form_with model: @api_client, class: "panel p-4 vstack gap-3" do |form| %>
+    <% if @api_client.errors.any? %>
+      <div class="alert alert-danger mb-0" role="alert"><%= @api_client.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <div>
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, required: true, autofocus: true, maxlength: 80, class: "form-control",
+                          placeholder: "Store app (production)" %>
+      <div class="form-text">Which app and environment will use it, so you know what breaks if you revoke it.</div>
+    </div>
+    <div>
+      <%= form.submit "Create token", class: "btn btn-primary" %>
+      <%= link_to "Cancel", api_clients_path, class: "btn btn-link" %>
+    </div>
+  <% end %>
+</div>

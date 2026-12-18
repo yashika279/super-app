@@ -10,9 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_100936) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_104718) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "api_clients", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.string "token_hint", null: false
+    t.bigint "created_by_id"
+    t.datetime "last_used_at"
+    t.string "last_used_ip"
+    t.datetime "revoked_at"
+    t.bigint "revoked_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_api_clients_on_created_by_id"
+    t.index ["revoked_by_id"], name: "index_api_clients_on_revoked_by_id"
+    t.index ["token_digest"], name: "index_api_clients_on_token_digest", unique: true
+  end
 
   create_table "audit_events", force: :cascade do |t|
     t.string "action", null: false
@@ -107,6 +123,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100936) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "api_clients", "users", column: "created_by_id"
+  add_foreign_key "api_clients", "users", column: "revoked_by_id"
   add_foreign_key "audit_events", "tenants"
   add_foreign_key "audit_events", "users"
   add_foreign_key "integrations", "tenants"
