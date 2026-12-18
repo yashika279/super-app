@@ -1,0 +1,14 @@
+# Tokens: "plat_store-test-token" (store) and "plat_revoked-token" (old_store)
+store:
+  name: Store app (test)
+  token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("plat_store-test-token") %>
+  token_hint: oken
+  created_by: one
+
+old_store:
+  name: Store app (old)
+  token_digest: <%= OpenSSL::Digest::SHA256.hexdigest("plat_revoked-token") %>
+  token_hint: oken
+  created_by: one
+  revoked_at: <%= 1.day.ago.to_fs(:db) %>
+  revoked_by: one

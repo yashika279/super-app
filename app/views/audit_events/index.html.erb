@@ -11,7 +11,7 @@
 
 <nav class="nav nav-pills status-tabs mb-3" aria-label="Filter by type">
   <%= link_to "All", audit_filter_path(category: nil, before: nil), class: [ "nav-link", { active: @category.nil? } ] %>
-  <% { "tenants" => "Tenants & domains", "integrations" => "Integrations", "sign_ins" => "Sign-ins & staff" }.each do |key, label| %>
+  <% { "tenants" => "Tenants & domains", "integrations" => "Integrations", "sign_ins" => "Sign-ins & staff", "api" => "API access" }.each do |key, label| %>
     <%= link_to label, audit_filter_path(category: key), class: [ "nav-link", { active: @category == key } ] %>
   <% end %>
 </nav>

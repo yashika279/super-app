@@ -6,7 +6,7 @@
 class Integration < ApplicationRecord
   MASK = "••••".freeze
 
-  belongs_to :tenant
+  belongs_to :tenant, touch: true # bumps the tenant's config version for the store API
   belongs_to :credentials_updated_by, class_name: "User", optional: true
 
   encrypts :credentials
@@ -66,6 +66,11 @@ class Integration < ApplicationRecord
     settings.values.any? { |value| value.to_s.include?("_test_") }
   end
 
+  # For the store config API only (TenantConfig); includes decrypted secrets.
+  def store_config
+    { settings: settings, secrets: secrets, test_mode: test_mode? }
+  end
+
   def inspect
     "#<#{self.class.name} id: #{id.inspect}, tenant_id: #{tenant_id.inspect}, provider: #{provider.inspect}, enabled: #{enabled.inspect}>"
   end
@@ -105,7 +110,7 @@ class Integration < ApplicationRecord
       provider_info&.fields&.find { it.key == key }&.label || key
     end
 
-    # Decrypted secrets; server-side only (the store config API in step 8).
+    # Decrypted secrets; never sent to views (see #store_config for the API).
     def secrets
       @secrets ||= credentials.present? ? JSON.parse(credentials) : {}
     end

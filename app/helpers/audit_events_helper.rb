@@ -1,7 +1,7 @@
 module AuditEventsHelper
   ICONS = {
     "tenant" => "shop", "domain" => "globe2", "integration" => "plug",
-    "auth" => "person-check", "staff" => "terminal"
+    "auth" => "person-check", "staff" => "terminal", "api_client" => "key"
   }.freeze
 
   def audit_event_icon(event)
