@@ -1,0 +1,29 @@
+# Explicit ids: the log orders by id, and real events get increasing ids.
+paws_created:
+  id: 1
+  action: tenant.created
+  user: one
+  actor_name: Asha Rao
+  tenant: paws
+  subject: Paws & Threads
+  details: { "slug": "paws-threads" }
+  created_at: <%= 3.days.ago.to_fs(:db) %>
+
+books_suspended:
+  id: 2
+  action: tenant.status_changed
+  user: one
+  actor_name: Asha Rao
+  tenant: books
+  subject: Corner Books
+  details: { "from": "active", "to": "suspended", "reason": "Unpaid invoice" }
+  created_at: <%= 2.days.ago.to_fs(:db) %>
+
+one_signed_in:
+  id: 3
+  action: auth.signed_in
+  user: one
+  actor_name: Asha Rao
+  details: { "method": "authenticator app" }
+  ip_address: 203.0.113.7
+  created_at: <%= 1.day.ago.to_fs(:db) %>

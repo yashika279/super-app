@@ -18,6 +18,7 @@ class RecoveryCodesController < ApplicationController
   def create
     if Current.user.verify_otp(params[:code])
       flash[:recovery_codes] = Current.user.regenerate_recovery_codes!
+      AuditEvent.record!("auth.recovery_codes_regenerated")
       redirect_to recovery_codes_path
     else
       redirect_to security_path, alert: "That code didn't work, so your recovery codes were not changed."

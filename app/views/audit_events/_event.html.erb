@@ -1,0 +1,23 @@
+<li class="list-group-item d-flex gap-3 px-0 audit-event" id="<%= dom_id(event) %>">
+  <div class="audit-icon"><%= audit_event_icon(event) %></div>
+  <div class="flex-grow-1 min-w-0">
+    <div class="text-break"><%= audit_event_summary(event) %></div>
+    <%= audit_event_details(event) %>
+    <div class="small text-body-secondary mt-1">
+      <% if event.user %>
+        <%= link_to event.actor_name, audit_events_path(user: event.user_id), class: "link-secondary" %>
+      <% else %>
+        <%= event.actor_name %>
+      <% end %>
+      <% if show_tenant && event.tenant %>
+        &middot; <%= link_to event.tenant.name, tenant_path(event.tenant), class: "link-secondary" %>
+      <% end %>
+      <% if event.ip_address %>
+        &middot; <span title="<%= event.user_agent %>"><%= event.ip_address %></span>
+      <% end %>
+    </div>
+  </div>
+  <div class="small text-body-secondary text-end text-nowrap">
+    <%= time_tag event.created_at, l(event.created_at, format: :short), title: l(event.created_at, format: :long) %>
+  </div>
+</li>

@@ -10,10 +10,12 @@ module TwoFactor
 
     def create
       if (codes = @user.enable_two_factor!(params[:code]))
-        complete_sign_in_for(@user)
+        AuditEvent.record!("auth.two_factor_enabled", user: @user)
+        complete_sign_in_for(@user, method: "two-factor setup")
         flash[:recovery_codes] = codes
         redirect_to recovery_codes_path
       else
+        record_failed_sign_in(@user, stage: "two-factor setup code")
         flash.now[:alert] = "That code didn't work. Check that you scanned the code below, then enter the newest code."
         render :new, status: :unprocessable_entity
       end

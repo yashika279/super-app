@@ -74,7 +74,7 @@
     <%= render "integrations", tenant: @tenant %>
   </div>
 
-  <div class="col-lg-5">
+  <div class="col-lg-5 vstack gap-3">
     <section class="panel p-4" id="status">
       <h2 class="h6 fw-semibold mb-3">Status</h2>
       <p class="mb-2"><%= tenant_status_badge(@tenant.status) %></p>
@@ -114,5 +114,7 @@
         <p class="small text-body-secondary mb-0">No further status changes are possible.</p>
       <% end %>
     </section>
+
+    <%= render "activity", tenant: @tenant %>
   </div>
 </div>

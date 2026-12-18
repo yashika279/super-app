@@ -30,6 +30,11 @@ namespace :staff do
     password
   end
 
+  # Activity log entry; these tasks run in a terminal, so nobody is signed in.
+  def staff_audit!(action, user)
+    AuditEvent.record!(action, user: nil, actor_name: "Terminal (#{ENV.fetch("USER", "unknown")})", subject: user.email_address)
+  end
+
   def staff_save!(user)
     return if user.save
 
@@ -41,6 +46,7 @@ namespace :staff do
     user = User.new(name: staff_env!("NAME"), email_address: staff_env!("EMAIL"))
     user.password = staff_ask_password
     staff_save!(user)
+    staff_audit!("staff.created", user)
     puts "Created #{user.email_address}. They will set up two-factor sign-in when they first sign in."
   end
 
@@ -50,6 +56,7 @@ namespace :staff do
     user.password = staff_ask_password
     staff_save!(user)
     user.sessions.destroy_all
+    staff_audit!("staff.password_reset", user)
     puts "Password changed for #{user.email_address}; their sessions were signed out."
   end
 
@@ -57,6 +64,7 @@ namespace :staff do
   task reset_two_factor: :environment do
     user = staff_find!(staff_env!("EMAIL"))
     user.reset_two_factor!
+    staff_audit!("staff.two_factor_reset", user)
     puts "Two-factor reset for #{user.email_address}; their sessions were signed out."
   end
 

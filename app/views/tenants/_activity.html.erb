@@ -1,0 +1,14 @@
+<% events = tenant.audit_events.newest_first.limit(8) %>
+<section class="panel p-4" id="activity">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="h6 fw-semibold mb-0">Recent activity</h2>
+    <%= link_to "View all", audit_events_path(tenant: tenant.slug), class: "small" %>
+  </div>
+  <% if events.any? %>
+    <ul class="list-group list-group-flush audit-list">
+      <%= render partial: "audit_events/event", collection: events, locals: { show_tenant: false } %>
+    </ul>
+  <% else %>
+    <p class="small text-body-secondary mb-0">Nothing yet.</p>
+  <% end %>
+</section>

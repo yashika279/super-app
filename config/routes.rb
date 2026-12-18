@@ -20,6 +20,9 @@ Rails.application.routes.draw do
   # Read-only list of every tenant's integrations
   get "integrations", to: "integrations_overview#index", as: :integrations
 
+  # Activity log (append-only)
+  resources :audit_events, only: :index, path: "activity"
+
   # The signed-in user's own sign-in security
   resource :security, only: :show
   resource :recovery_codes, only: %i[ show create ]

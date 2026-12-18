@@ -1,0 +1,46 @@
+<% content_for :title, "Activity" %>
+
+<div class="page-header">
+  <div>
+    <h1>Activity</h1>
+    <p class="page-subtitle">
+      Everything staff did here, newest first. Secret values are never logged, only that they changed.
+    </p>
+  </div>
+</div>
+
+<nav class="nav nav-pills status-tabs mb-3" aria-label="Filter by type">
+  <%= link_to "All", audit_filter_path(category: nil, before: nil), class: [ "nav-link", { active: @category.nil? } ] %>
+  <% { "tenants" => "Tenants & domains", "integrations" => "Integrations", "sign_ins" => "Sign-ins & staff" }.each do |key, label| %>
+    <%= link_to label, audit_filter_path(category: key), class: [ "nav-link", { active: @category == key } ] %>
+  <% end %>
+</nav>
+
+<% if @tenant || @user %>
+  <p class="small">
+    Showing only
+    <% if @tenant %><strong><%= @tenant.name %></strong><% end %>
+    <% if @tenant && @user %>and<% end %>
+    <% if @user %><strong><%= @user.name %></strong><% end %>.
+    <%= link_to "Show everything", audit_filter_path(tenant: nil, user: nil) %>
+  </p>
+<% end %>
+
+<% if @events.any? %>
+  <section class="panel px-4 py-2">
+    <ul class="list-group list-group-flush audit-list">
+      <%= render partial: "audit_events/event", collection: @events, locals: { show_tenant: @tenant.nil? } %>
+    </ul>
+  </section>
+  <% if @older %>
+    <div class="text-center mt-3">
+      <%= link_to "Older activity", audit_filter_path(before: @events.last.id), class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
+<% else %>
+  <section class="panel empty-state">
+    <div class="empty-icon"><i class="bi bi-clock-history"></i></div>
+    <h2>No activity yet</h2>
+    <p>Changes to tenants, domains and integrations, and staff sign-ins, appear here.</p>
+  </section>
+<% end %>
