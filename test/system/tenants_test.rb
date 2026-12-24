@@ -17,9 +17,13 @@ class TenantsTest < ApplicationSystemTestCase
     assert_text "happy-tails-co.localhost"
     assert_text "store_happy_tails_co"
 
-    choose "Activate"
-    accept_confirm { click_on "Change status" }
-    assert_text "is now active"
+    accept_confirm { click_on "Set up store" }
+    assert_text "Setting up the store"
+
+    # What ProvisionTenantJob does once the store app has set it up
+    Tenant.find_by!(slug: "happy-tails-co").finish_provisioning!
+    visit current_path
+    assert_text "The store is live for customers."
 
     choose "Suspend"
     fill_in "Reason", with: "Unpaid invoice"
