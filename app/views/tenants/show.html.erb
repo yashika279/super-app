@@ -27,6 +27,13 @@
         <dd class="col-sm-8 font-monospace"><%= @tenant.database_name %></dd>
         <dt class="col-sm-4">Owner</dt>
         <dd class="col-sm-8"><%= @tenant.owner_name %> &middot; <%= mail_to @tenant.owner_email %></dd>
+        <% unless @tenant.pending? || @tenant.provisioning? %>
+          <dt class="col-sm-4">Store admin</dt>
+          <dd class="col-sm-8">
+            <%= @tenant.owner_email %>
+            <div class="form-text mt-0">Signs in on the store; the first time, with &ldquo;Forgot password&rdquo; to set a password.</div>
+          </dd>
+        <% end %>
         <dt class="col-sm-4">Added</dt>
         <dd class="col-sm-8"><%= l(@tenant.created_at, format: :long) %></dd>
         <% if @tenant.notes.present? %>
@@ -82,13 +89,32 @@
         <p class="small text-body-secondary mb-3">
           Changed <%= l(@tenant.status_changed_at, format: :long) %>
           <% if @tenant.status_changed_by %>by <%= @tenant.status_changed_by.name %><% end %>.
-          <% if @tenant.status_reason.present? %>
+          <% if @tenant.status_reason.present? && !@tenant.setup_failed? %>
             <br>Reason: <q><%= @tenant.status_reason %></q>
           <% end %>
         </p>
       <% end %>
 
-      <% if (choices = @tenant.manual_status_changes).any? %>
+      <% if @tenant.pending? %>
+        <% if @tenant.setup_failed? %>
+          <div class="alert alert-danger small" role="alert">
+            <strong>The last setup attempt failed.</strong>
+            <%= @tenant.status_reason.delete_prefix(Tenant::SETUP_FAILED_PREFIX) %>
+          </div>
+        <% end %>
+        <p class="small text-body-secondary">
+          Setting up creates the store's database and an admin account for <strong><%= @tenant.owner_email %></strong>.
+          The store opens as soon as it's done.
+        </p>
+        <%= button_to @tenant.setup_failed? ? "Try setting up again" : "Set up store", tenant_provisioning_path(@tenant),
+                      class: "btn btn-primary", form: { data: { turbo_confirm: "Set up #{@tenant.name}'s store now? It opens to customers when it's done." } } %>
+      <% elsif @tenant.provisioning? %>
+        <% content_for :head, tag.meta("http-equiv": "refresh", content: 3) %>
+        <div class="d-flex align-items-center gap-2" id="provisioning-progress">
+          <div class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></div>
+          <span>Setting up the store&hellip; This page updates by itself.</span>
+        </div>
+      <% elsif (choices = @tenant.manual_status_changes).any? %>
         <%= form_with url: tenant_status_changes_path(@tenant), class: "vstack gap-2",
                       data: { turbo_confirm: "Change the status of #{@tenant.name}?" } do |form| %>
           <fieldset>

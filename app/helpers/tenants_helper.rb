@@ -10,7 +10,7 @@ module TenantsHelper
 
   # What each status means for the client's store (used in the UI).
   STATUS_MEANINGS = {
-    "pending" => "Added here; the store isn't set up yet.",
+    "pending" => "Added here; the store isn't set up yet. Use \"Set up store\" to create it.",
     "provisioning" => "The store's database and owner account are being set up.",
     "active" => "The store is live for customers.",
     "suspended" => "Store temporarily closed (e.g. unpaid invoice); all data is kept.",

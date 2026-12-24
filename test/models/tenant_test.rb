@@ -98,8 +98,34 @@ class TenantTest < ActiveSupport::TestCase
   end
 
   test "staff can't pick system-only statuses" do
-    assert_equal %w[active], build_tenant.manual_status_changes
+    assert_empty build_tenant.manual_status_changes # new stores open only through "Set up store"
     assert_equal %w[suspended deactivated], tenants(:paws).manual_status_changes
+  end
+
+  test "a new tenant can't be activated without being set up" do
+    tenant = Tenant.create!(name: "Happy Tails", owner_name: "Asha", owner_email: "asha@example.com")
+
+    error = assert_raises(ActiveRecord::RecordInvalid) { tenant.change_status!("active", reason: nil, by: users(:one)) }
+    assert_match "can't change from pending to active", error.message
+  end
+
+  test "provisioning: pending -> provisioning -> active, or back to pending with the error" do
+    tenant = Tenant.create!(name: "Happy Tails", owner_name: "Asha", owner_email: "asha@example.com")
+
+    assert tenant.start_provisioning!(by: users(:one))
+    assert tenant.reload.provisioning?
+    assert_not tenant.start_provisioning!(by: users(:one)), "a second click does nothing"
+
+    tenant.provisioning_failed!("permission denied to create database")
+    assert tenant.reload.pending?
+    assert tenant.setup_failed?
+    assert_equal "Setup failed: permission denied to create database", tenant.status_reason
+
+    tenant.start_provisioning!(by: users(:one))
+    tenant.finish_provisioning!
+    assert tenant.reload.active?
+    assert_nil tenant.status_reason
+    assert_not tenant.setup_failed?
   end
 
   test "search matches name, slug and any domain, treating % literally" do

@@ -3,10 +3,11 @@
 class Tenant < ApplicationRecord
   STATUSES = %w[pending provisioning active suspended deactivated archived].freeze
 
-  # Allowed status changes. "provisioning" is entered and left by the
-  # provisioning job (step 10), never by hand.
+  # Allowed status changes. A new store only goes live through provisioning
+  # ("Set up store": ProvisionTenantJob creates its database and owner
+  # account), which ends in active, or back in pending if it failed.
   TRANSITIONS = {
-    "pending" => %w[provisioning active],
+    "pending" => %w[provisioning],
     "provisioning" => %w[active pending],
     "active" => %w[suspended deactivated],
     "suspended" => %w[active deactivated],
@@ -14,6 +15,7 @@ class Tenant < ApplicationRecord
     "archived" => []
   }.freeze
   SYSTEM_ONLY_STATUSES = %w[provisioning pending].freeze
+  SETUP_FAILED_PREFIX = "Setup failed: ".freeze
   REASON_REQUIRED = %w[suspended deactivated archived].freeze
 
   SLUG_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
@@ -76,6 +78,27 @@ class Tenant < ApplicationRecord
   # Status changes staff can make from the console right now.
   def manual_status_changes
     TRANSITIONS.fetch(status) - SYSTEM_ONLY_STATUSES
+  end
+
+  # Staff pressed "Set up store". Locked, so two clicks start one job.
+  def start_provisioning!(by:)
+    with_lock do
+      next false unless pending?
+
+      change_status!("provisioning", reason: nil, by: by)
+    end
+  end
+
+  def finish_provisioning!
+    change_status!("active", reason: nil, by: nil)
+  end
+
+  def provisioning_failed!(message)
+    change_status!("pending", reason: "#{SETUP_FAILED_PREFIX}#{message}".truncate(500), by: nil)
+  end
+
+  def setup_failed?
+    pending? && status_reason.to_s.start_with?(SETUP_FAILED_PREFIX)
   end
 
   def change_status!(new_status, reason:, by:)

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   resources :tenants, except: :destroy do
     scope module: :tenants do
       resources :status_changes, only: :create
+      resource :provisioning, only: :create # "Set up store"
       resources :domains, only: %i[ create destroy ] do
         patch :make_primary, on: :member
       end

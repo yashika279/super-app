@@ -24,6 +24,8 @@ def seed_tenant(name:, owner_name:, owner_email:, notes: nil, statuses: [], doma
     integration.save!
   end
 
+  # Seeded stores skip real provisioning; create their databases in the store
+  # app with `bin/rails tenants:prepare`.
   statuses.each { |status, reason| tenant.change_status!(status, reason: reason, by: nil) }
 
   puts "  created #{name} (#{tenant.status})"
@@ -36,7 +38,7 @@ seed_tenant(
   name: "Paws & Threads", owner_name: "Riya Mehta", owner_email: "riya@pawsandthreads.test",
   notes: "Pet food, clothing and accessories.",
   domains: %w[shop.pawsandthreads.test],
-  statuses: [ "active" ],
+  statuses: [ "provisioning", "active" ],
   integrations: {
     razorpay: { settings: { key_id: "rzp_test_SeedPaws0001" },
                 secrets: { key_secret: "seed-razorpay-secret-paws-0001", webhook_secret: "seed-webhook-paws" } },
@@ -50,7 +52,7 @@ seed_tenant(
 seed_tenant(
   name: "Corner Books", owner_name: "Kabir Shah", owner_email: "kabir@cornerbooks.test",
   notes: "Independent bookshop; new and second-hand books.",
-  statuses: [ "active" ],
+  statuses: [ "provisioning", "active" ],
   integrations: {
     stripe: { settings: { publishable_key: "pk_test_SeedBooks0001" },
               secrets: { secret_key: "sk_test_seed-stripe-secret-books-0001" } },
@@ -66,7 +68,7 @@ seed_tenant(
 
 seed_tenant(
   name: "Urban Threads", owner_name: "Arjun Kapoor", owner_email: "arjun@urbanthreads.test",
-  statuses: [ "active", [ "suspended", "Unpaid invoice for November" ] ],
+  statuses: [ "provisioning", "active", [ "suspended", "Unpaid invoice for November" ] ],
   integrations: {
     razorpay: { settings: { key_id: "rzp_test_SeedUrban0001" }, secrets: { key_secret: "seed-razorpay-secret-urban-0001" } }
   }
@@ -74,12 +76,12 @@ seed_tenant(
 
 seed_tenant(
   name: "Spice Route Foods", owner_name: "Fatima Khan", owner_email: "fatima@spiceroute.test",
-  statuses: [ "active", [ "deactivated", "Client paused the business for the season" ] ]
+  statuses: [ "provisioning", "active", [ "deactivated", "Client paused the business for the season" ] ]
 )
 
 seed_tenant(
   name: "Gadget Hub", owner_name: "Vikram Rao", owner_email: "vikram@gadgethub.test",
-  statuses: [ "active", [ "deactivated", "Contract ended" ], [ "archived", "Closed for good; data export sent to client" ] ]
+  statuses: [ "provisioning", "active", [ "deactivated", "Contract ended" ], [ "archived", "Closed for good; data export sent to client" ] ]
 )
 
 puts "\nAPI client:"
